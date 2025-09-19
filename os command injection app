@@ -20,7 +20,6 @@ def index():
     output = ""
     if ip:
         try:
-            # Dikkat: Burada komut enjeksiyonu açığı var!
             result = subprocess.check_output(f"ping -c 1 {ip}", shell=True, text=True)
             output = result
         except subprocess.CalledProcessError as e:
