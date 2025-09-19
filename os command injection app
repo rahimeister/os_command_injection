@@ -1,0 +1,31 @@
+from flask import Flask, request, render_template_string
+import subprocess
+
+app = Flask(__name__)
+
+TEMPLATE = """
+<!doctype html>
+<title>Vulnerable App</title>
+<h1>Ping Checker</h1>
+<form method="get">
+    IP Address: <input name="ip" value="127.0.0.1"><br/>
+    <input type="submit" value="Ping">
+</form>
+<pre>{{ output }}</pre>
+"""
+
+@app.route("/", methods=["GET"])
+def index():
+    ip = request.args.get("ip", "")
+    output = ""
+    if ip:
+        try:
+            # Dikkat: Burada komut enjeksiyonu açığı var!
+            result = subprocess.check_output(f"ping -c 1 {ip}", shell=True, text=True)
+            output = result
+        except subprocess.CalledProcessError as e:
+            output = e.output
+    return render_template_string(TEMPLATE, output=output)
+
+if __name__ == "__main__":
+    app.run(debug=True)
